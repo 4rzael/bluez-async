@@ -54,7 +54,7 @@ pub struct AdapterInfo {
     /// The Bluetooth friendly name. This defaults to the system hostname.
     pub alias: String,
     /// Information about the Bluetooth adapter, mostly useful for debug purposes.
-    pub modalias: Modalias,
+    pub modalias: Option<Modalias>,
     /// Whether the adapter is currently turned on.
     pub powered: bool,
     /// Whether the adapter is currently discovering devices.
@@ -76,8 +76,8 @@ impl AdapterInfo {
             .parse()?;
         let modalias = adapter_properties
             .modalias()
-            .ok_or(BluetoothError::RequiredPropertyMissing("Modalias"))?
-            .parse()?;
+            .map(|modalias| modalias.parse())
+            .transpose()?;
 
         Ok(AdapterInfo {
             id,
@@ -143,11 +143,11 @@ mod tests {
                 address_type: AddressType::Public,
                 name: "name".to_string(),
                 alias: "alias".to_string(),
-                modalias: Modalias {
+                modalias: Some(Modalias {
                     vendor_id: 0x1234,
                     product_id: 0x5678,
                     device_id: 0x90ab
-                },
+                }),
                 powered: false,
                 discovering: false
             }
