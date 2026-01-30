@@ -54,7 +54,7 @@ pub struct AdapterInfo {
     /// The Bluetooth friendly name. This defaults to the system hostname.
     pub alias: String,
     /// Information about the Bluetooth adapter, mostly useful for debug purposes.
-    pub modalias: Option<Modalias>,
+    pub modalias: Modalias,
     /// Whether the adapter is currently turned on.
     pub powered: bool,
     /// Whether the adapter is currently discovering devices.
@@ -77,7 +77,12 @@ impl AdapterInfo {
         let modalias = adapter_properties
             .modalias()
             .map(|modalias| modalias.parse())
-            .transpose()?;
+            .transpose()?
+            .unwrap_or(Modalias {
+                vendor_id: 0,
+                product_id: 0,
+                device_id: 0,
+            });
 
         Ok(AdapterInfo {
             id,
